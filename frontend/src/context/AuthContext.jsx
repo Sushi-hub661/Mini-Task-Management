@@ -1,8 +1,7 @@
 
-import { createContext, useContext, useState } from 'react';
+import { useState } from 'react';
+import AuthContext from './authContext';
 import api from '../services/api';
-
-const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
     const [user, setUser] = useState(() => {
@@ -72,7 +71,3 @@ export function AuthProvider({ children }) {
     );
 }
 
-// Custom hook
-export function useAuth() {
-    return useContext(AuthContext);
-}

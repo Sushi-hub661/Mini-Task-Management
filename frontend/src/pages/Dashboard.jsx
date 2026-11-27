@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import api from '../services/api';
 
 function Dashboard() {
@@ -32,7 +32,35 @@ function Dashboard() {
     };
 
     useEffect(() => {
-        fetchTasks();
+        let ignore = false;
+
+        const loadTasks = async () => {
+            try {
+                const response = await api.get('/tasks');
+
+                if (!ignore) {
+                    setTasks(response.data.data || []);
+                    setError('');
+                }
+            } catch (err) {
+                if (!ignore) {
+                    setError(
+                        err.response?.data?.message ||
+                        'Unable to load tasks.'
+                    );
+                }
+            } finally {
+                if (!ignore) {
+                    setLoading(false);
+                }
+            }
+        };
+
+        loadTasks();
+
+        return () => {
+            ignore = true;
+        };
     }, []);
 
     // Calculate task statistics

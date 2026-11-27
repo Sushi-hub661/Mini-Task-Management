@@ -14,25 +14,48 @@ function TaskDetails() {
 
     const fetchTask = async () => {
         try {
-            setLoading(true);
-            setError('');
-
             const response = await api.get(`/tasks/${id}`);
 
-            // Support either a direct task response or { task: ... }
             setTask(response.data.task || response.data);
+            setError('');
         } catch (err) {
             setError(
                 err.response?.data?.message ||
                 'Unable to load task details.'
             );
-        } finally {
-            setLoading(false);
         }
     };
 
     useEffect(() => {
-        fetchTask();
+        let ignore = false;
+
+        const loadTask = async () => {
+            try {
+                const response = await api.get(`/tasks/${id}`);
+
+                if (!ignore) {
+                    setTask(response.data.task || response.data);
+                    setError('');
+                }
+            } catch (err) {
+                if (!ignore) {
+                    setError(
+                        err.response?.data?.message ||
+                        'Unable to load task details.'
+                    );
+                }
+            } finally {
+                if (!ignore) {
+                    setLoading(false);
+                }
+            }
+        };
+
+        loadTask();
+
+        return () => {
+            ignore = true;
+        };
     }, [id]);
 
     const getStatusColor = (status) => {
